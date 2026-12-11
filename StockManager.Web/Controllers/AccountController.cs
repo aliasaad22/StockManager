@@ -66,6 +66,37 @@ namespace StockManager.Web.Controllers
             }
 
             return View(model);
+            
         }
+        [HttpGet]
+public IActionResult Login()
+{
+    return View();
+}
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Login(LoginViewModel model)
+{
+    if (!ModelState.IsValid)
+    {
+        return View(model);
+    }
+
+    var result = await _signInManager.PasswordSignInAsync(
+        model.Email,
+        model.Password,
+        model.RememberMe,
+        lockoutOnFailure: false);
+
+    if (result.Succeeded)
+    {
+        return RedirectToAction("Index", "Home");
+    }
+
+    ModelState.AddModelError(string.Empty, "Ongeldig e-mailadres of wachtwoord.");
+
+    return View(model);
+}
     }
 }
