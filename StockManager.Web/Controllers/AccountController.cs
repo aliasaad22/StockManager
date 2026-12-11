@@ -106,6 +106,88 @@ public async Task<IActionResult> Logout()
 
     return RedirectToAction("Index", "Home");
 }
+
+[HttpGet]
+public async Task<IActionResult> Profile()
+{
+    var user = await _userManager.GetUserAsync(User);
+
+    if (user == null)
+    {
+        return RedirectToAction("Login");
+    }
+
+    var model = new ProfileViewModel
+    {
+        FirstName = user.FirstName,
+        LastName = user.LastName,
+        Email = user.Email ?? string.Empty
+    };
+
+    return View(model);
+}
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Profile(ProfileViewModel model)
+{
+    if (!ModelState.IsValid)
+    {
+        return View(model);
+    }
+
+    var user = await _userManager.GetUserAsync(User);
+
+    if (user == null)
+    {
+        return RedirectToAction("Login");
+    }
+
+    user.FirstName = model.FirstName;
+    user.LastName = model.LastName;
+
+    if (user.Email != model.Email)
+    {
+        var emailResult = await _userManager.SetEmailAsync(user, model.Email);
+
+        if (!emailResult.Succeeded)
+        {
+            foreach (var error in emailResult.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(model);
+        }
+
+        var usernameResult = await _userManager.SetUserNameAsync(user, model.Email);
+
+        if (!usernameResult.Succeeded)
+        {
+            foreach (var error in usernameResult.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(model);
+        }
+    }
+
+    var updateResult = await _userManager.UpdateAsync(user);
+
+    if (!updateResult.Succeeded)
+    {
+        foreach (var error in updateResult.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error.Description);
+        }
+
+        return View(model);
+    }
+
+    return RedirectToAction("Profile");
+}
+
     }
     
 }

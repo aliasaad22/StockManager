@@ -43,12 +43,20 @@
                     <ul class="navbar-nav">
 
                         @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <span class="nav-link text-dark">
-                                    Welkom, @User.Identity.Name
-                                </span>
-                            </li>
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark"
+           asp-controller="Account"
+           asp-action="Profile">
+            Mijn profiel
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <span class="nav-link text-dark">
+            Welkom, @User.Identity.Name
+        </span>
+    </li>
 
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
