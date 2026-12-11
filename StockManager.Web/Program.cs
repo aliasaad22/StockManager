@@ -39,6 +39,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+await IdentitySeeder.SeedRolesAsync(app.Services);
 
 if (!app.Environment.IsDevelopment())
 {
