@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
@@ -27,20 +28,33 @@ catch (Exception ex)
     Console.WriteLine($"MySQL-fout ({ex.GetType().Name}): {ex.Message}");
 }
 
+// MySQL-serverversie
 var serverVersion = new MySqlServerVersion(new Version(8, 4, 13));
 
+// Databasecontext registreren
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySql(connectionString, serverVersion));
 
+// ASP.NET Core Identity registreren
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+// Instellingen voor de authenticatiecookie
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+// MVC registreren
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Rollen automatisch aanmaken
 await IdentitySeeder.SeedRolesAsync(app.Services);
 
+// HTTP-foutafhandeling
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -48,12 +62,17 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
 app.UseRouting();
+
+// Authenticatie en autorisatie
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Statische bestanden
 app.MapStaticAssets();
 
+// MVC-routes
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

@@ -187,7 +187,13 @@ public async Task<IActionResult> Profile(ProfileViewModel model)
 
     return RedirectToAction("Profile");
 }
+[HttpGet]
+public IActionResult AccessDenied()
+{
+    return View();
+}
 
     }
+
     
 }

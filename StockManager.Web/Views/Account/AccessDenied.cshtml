@@ -1,0 +1,24 @@
+
+@{
+    ViewData["Title"] = "Geen toegang";
+}
+
+<div class="container mt-5 text-center">
+    <div class="alert alert-danger">
+        <h2>Geen toegang</h2>
+
+        <p>
+            Je hebt onvoldoende rechten om deze pagina te bekijken.
+        </p>
+
+        <p>
+            Deze pagina is alleen toegankelijk voor gebruikers met de juiste rol.
+        </p>
+    </div>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-primary">
+        Terug naar Home
+    </a>
+</div>
