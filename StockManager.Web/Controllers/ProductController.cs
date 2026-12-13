@@ -19,12 +19,41 @@ namespace StockManager.Web.Controllers
         }
 
         // Alle producten bekijken
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchTerm, int? categoryId)
         {
-            var products = await _context.Products
+            var query = _context.Products
                 .Include(product => product.Category)
+                .AsQueryable();
+
+            // Zoeken op productnaam of beschrijving
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(product =>
+                    product.Name.Contains(searchTerm) ||
+                    (product.Description != null &&
+                    product.Description.Contains(searchTerm)));
+            }
+
+            // Filteren op categorie
+            if (categoryId.HasValue)
+            {
+                query = query.Where(product => product.CategoryId == categoryId.Value);
+            }
+
+            var products = await query
                 .OrderBy(product => product.Name)
                 .ToListAsync();
+
+            // Categorieën ophalen voor de filter
+            ViewBag.Categories = new SelectList(
+                await _context.Categories.OrderBy(category => category.Name).ToListAsync(),
+                "Id",
+                "Name",
+                categoryId
+            );
+
+            ViewBag.SearchTerm = searchTerm;
+            ViewBag.CategoryId = categoryId;
 
             return View(products);
         }
