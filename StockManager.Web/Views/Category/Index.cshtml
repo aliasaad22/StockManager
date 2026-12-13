@@ -9,6 +9,11 @@
     <h1>Categorieën</h1>
 
     <p>Hieronder vind je alle productcategorieën.</p>
+    <a asp-controller="Category"
+        asp-action="Create"
+        class="btn btn-primary mb-3">
+            + Categorie toevoegen
+    </a>
 
     @if (TempData["Success"] != null)
     {
