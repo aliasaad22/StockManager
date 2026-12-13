@@ -1,0 +1,38 @@
+
+@model StockManager.Web.Models.Category
+
+@{
+    ViewData["Title"] = "Categorie verwijderen";
+}
+
+<div class="container mt-4">
+    <h1>Categorie verwijderen</h1>
+
+    <div class="alert alert-warning">
+        Weet je zeker dat je deze categorie wilt verwijderen?
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">Naam</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">Beschrijving</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+    </dl>
+
+    <form asp-controller="Category"
+          asp-action="Delete"
+          asp-route-id="@Model.Id"
+          method="post">
+
+        <button type="submit" class="btn btn-danger">
+            Ja, verwijderen
+        </button>
+
+        <a asp-controller="Category"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Annuleren
+        </a>
+    </form>
+</div>

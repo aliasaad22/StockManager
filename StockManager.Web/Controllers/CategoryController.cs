@@ -90,5 +90,39 @@ namespace StockManager.Web.Controllers
 
             return View(category);
         }
+        // Bevestigingspagina om een categorie te verwijderen
+[HttpGet]
+public async Task<IActionResult> Delete(int id)
+{
+    var category = await _context.Categories.FindAsync(id);
+
+    if (category == null)
+    {
+        return NotFound();
+    }
+
+    return View(category);
+}
+
+    
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var category = await _context.Categories.FindAsync(id);
+
+        if (category == null)
+        {
+            return NotFound();
+        }
+
+        _context.Categories.Remove(category);
+
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = "De categorie is succesvol verwijderd.";
+
+        return RedirectToAction(nameof(Index));
+    }
     }
 }
