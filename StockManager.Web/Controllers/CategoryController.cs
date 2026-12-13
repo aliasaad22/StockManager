@@ -52,5 +52,43 @@ namespace StockManager.Web.Controllers
 
             return View(category);
         }
+
+        // Formulier om een categorie te bewerken
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var category = await _context.Categories.FindAsync(id);
+
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            return View(category);
+        }
+
+        // Gewijzigde categorie opslaan
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Category category)
+        {
+            if (id != category.Id)
+            {
+                return BadRequest();
+            }
+
+            if (ModelState.IsValid)
+            {
+                _context.Categories.Update(category);
+
+                await _context.SaveChangesAsync();
+
+                TempData["Success"] = "De categorie is succesvol gewijzigd.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(category);
+        }
     }
 }

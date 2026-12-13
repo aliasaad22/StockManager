@@ -1,0 +1,49 @@
+
+@model StockManager.Web.Models.Category
+
+@{
+    ViewData["Title"] = "Categorie bewerken";
+}
+
+<div class="container mt-4">
+    <h1>Categorie bewerken</h1>
+
+    <p>Wijzig hieronder de gegevens van deze categorie.</p>
+
+    <form asp-controller="Category" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Categorienaam</label>
+
+            <input asp-for="Name" class="form-control" />
+
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">Beschrijving</label>
+
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Wijzigingen opslaan
+        </button>
+
+        <a asp-controller="Category"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Annuleren
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
