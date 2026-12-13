@@ -41,7 +41,9 @@ namespace StockManager.Web.Controllers
                     FirstName = user.FirstName,
                     LastName = user.LastName,
                     Email = user.Email ?? string.Empty,
-                    Role = roles.FirstOrDefault() ?? "Geen rol"
+                    Role = roles.FirstOrDefault() ?? "Geen rol",
+                    IsBlocked = user.LockoutEnd.HasValue &&
+                                user.LockoutEnd.Value > DateTimeOffset.UtcNow
                 });
             }
 
@@ -71,7 +73,6 @@ namespace StockManager.Web.Controllers
                 return BadRequest("Deze rol bestaat niet.");
             }
 
-            // Voorkom dat de Admin zijn eigen rol wijzigt.
             if (user.Id == _userManager.GetUserId(User))
             {
                 TempData["Error"] = "Je kunt je eigen rol niet wijzigen.";
@@ -100,6 +101,57 @@ namespace StockManager.Web.Controllers
             }
 
             TempData["Success"] = "De gebruikersrol is succesvol gewijzigd.";
+
+            return RedirectToAction("Users");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleBlock(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            if (user.Id == _userManager.GetUserId(User))
+            {
+                TempData["Error"] = "Je kunt jezelf niet blokkeren.";
+                return RedirectToAction("Users");
+            }
+
+            if (user.LockoutEnd.HasValue &&
+                user.LockoutEnd.Value > DateTimeOffset.UtcNow)
+            {
+                var result = await _userManager.SetLockoutEndDateAsync(
+                    user, null);
+
+                TempData[result.Succeeded ? "Success" : "Error"] =
+                    result.Succeeded
+                        ? "De gebruiker is succesvol gedeblokkeerd."
+                        : "De gebruiker kon niet worden gedeblokkeerd.";
+            }
+            else
+            {
+                var enableResult = await _userManager.SetLockoutEnabledAsync(
+                    user, true);
+
+                if (!enableResult.Succeeded)
+                {
+                    TempData["Error"] = "Blokkeren is niet ingeschakeld voor deze gebruiker.";
+                    return RedirectToAction("Users");
+                }
+
+                var result = await _userManager.SetLockoutEndDateAsync(
+                    user, DateTimeOffset.MaxValue);
+
+                TempData[result.Succeeded ? "Success" : "Error"] =
+                    result.Succeeded
+                        ? "De gebruiker is succesvol geblokkeerd."
+                        : "De gebruiker kon niet worden geblokkeerd.";
+            }
 
             return RedirectToAction("Users");
         }

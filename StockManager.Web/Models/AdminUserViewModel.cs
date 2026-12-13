@@ -13,6 +13,8 @@ namespace StockManager.Web.Models
 
         public string Role { get; set; } = string.Empty;
 
+        public bool IsBlocked { get; set; }
+
         public List<string> AvailableRoles { get; set; } = new()
         {
             "Admin",
