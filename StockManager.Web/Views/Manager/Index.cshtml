@@ -1,9 +1,11 @@
 
+@model StockManager.Web.Models.DashboardViewModel
+
 @{
     ViewData["Title"] = "Manager Dashboard";
 }
 
-<div class="container mt-5">
+<div class="container mt-4">
     <h1>Manager Dashboard</h1>
 
     <p>
@@ -13,4 +15,92 @@
     <div class="alert alert-success">
         Je hebt toegang als Admin of Manager.
     </div>
+
+    <h2 class="mt-4 mb-3">Voorraadstatistieken</h2>
+
+    <div class="row">
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Producten</h5>
+                    <h2>@Model.TotalProducts</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Categorieën</h5>
+                    <h2>@Model.TotalCategories</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Totaal aantal stuks</h5>
+                    <h2>@Model.TotalStock</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card text-white bg-dark">
+                <div class="card-body">
+                    <h5 class="card-title">Totale voorraadwaarde</h5>
+                    <h2>€ @Model.TotalStockValue.ToString("N2")</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Producten met lage voorraad</h5>
+                    <h2>@Model.LowStockProducts</h2>
+                    <small>Maximaal 5 stuks beschikbaar</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h2 class="mt-4 mb-3">Recente voorraadtransacties</h2>
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Product</th>
+                <th>Type</th>
+                <th>Aantal</th>
+                <th>Datum</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (Model.RecentTransactions.Any())
+            {
+                @foreach (var transaction in Model.RecentTransactions)
+                {
+                    <tr>
+                        <td>@transaction.Product?.Name</td>
+                        <td>@transaction.Type</td>
+                        <td>@transaction.Quantity</td>
+                        <td>@transaction.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center">
+                        Er zijn nog geen voorraadtransacties.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>
