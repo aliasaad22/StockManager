@@ -1,0 +1,61 @@
+
+@model List<StockManager.Web.Models.Product>
+
+@{
+    ViewData["Title"] = "Producten";
+}
+
+<div class="container mt-4">
+    <h1>Producten</h1>
+
+    <p>Hieronder vind je alle producten in de voorraad.</p>
+
+    <a asp-controller="Product"
+       asp-action="Create"
+       class="btn btn-primary mb-3">
+        + Product toevoegen
+    </a>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Naam</th>
+                <th>Beschrijving</th>
+                <th>Prijs</th>
+                <th>Voorraad</th>
+                <th>Categorie</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var product in Model)
+                {
+                    <tr>
+                        <td>@product.Name</td>
+                        <td>@product.Description</td>
+                        <td>€ @product.Price.ToString("N2")</td>
+                        <td>@product.Quantity</td>
+                        <td>@product.Category?.Name</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center">
+                        Er zijn nog geen producten.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
