@@ -101,6 +101,43 @@ namespace StockManager.Web.Controllers
             return View(product);
         }
 
+        // Bevestigingspagina om een product te verwijderen
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var product = await _context.Products
+                .Include(product => product.Category)
+                .FirstOrDefaultAsync(product => product.Id == id);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            return View(product);
+        }
+
+        // Product definitief verwijderen
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var product = await _context.Products.FindAsync(id);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            _context.Products.Remove(product);
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Het product is succesvol verwijderd.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
         // Categorieën ophalen voor de dropdown
         private async Task LoadCategoriesAsync()
         {
