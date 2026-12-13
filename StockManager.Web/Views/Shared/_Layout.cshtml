@@ -68,14 +68,20 @@
                                     Manager Dashboard
                                 </a>
                             </li>
-                        }
-                        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
-                        {
+
                             <li class="nav-item">
                                 <a class="nav-link text-dark"
-                                asp-controller="Category"
-                                asp-action="Index">
+                                   asp-controller="Category"
+                                   asp-action="Index">
                                     Categorieën
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Product"
+                                   asp-action="Index">
+                                    Producten
                                 </a>
                             </li>
                         }
