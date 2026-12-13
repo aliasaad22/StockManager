@@ -25,6 +25,7 @@ namespace StockManager.Web.Controllers
             return View();
         }
 
+        
         public async Task<IActionResult> Users()
         {
             var users = _userManager.Users.ToList();
@@ -42,6 +43,7 @@ namespace StockManager.Web.Controllers
                     LastName = user.LastName,
                     Email = user.Email ?? string.Empty,
                     Role = roles.FirstOrDefault() ?? "Geen rol",
+
                     IsBlocked = user.LockoutEnd.HasValue &&
                                 user.LockoutEnd.Value > DateTimeOffset.UtcNow
                 });
@@ -49,6 +51,7 @@ namespace StockManager.Web.Controllers
 
             return View(userList);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
