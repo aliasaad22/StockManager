@@ -57,6 +57,15 @@ var app = builder.Build();
 // Rollen automatisch aanmaken
 await IdentitySeeder.SeedRolesAsync(app.Services);
 
+// Voorbeeldgegevens automatisch toevoegen
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    await DatabaseSeeder.SeedAsync(dbContext);
+}
+
 // HTTP-foutafhandeling
 if (!app.Environment.IsDevelopment())
 {
