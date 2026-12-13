@@ -59,6 +59,48 @@ namespace StockManager.Web.Controllers
             return View(product);
         }
 
+        // Formulier om een product te bewerken
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var product = await _context.Products.FindAsync(id);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            await LoadCategoriesAsync();
+
+            return View(product);
+        }
+
+        // Gewijzigd product opslaan
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Product product)
+        {
+            if (id != product.Id)
+            {
+                return BadRequest();
+            }
+
+            if (ModelState.IsValid)
+            {
+                _context.Products.Update(product);
+
+                await _context.SaveChangesAsync();
+
+                TempData["Success"] = "Het product is succesvol gewijzigd.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            await LoadCategoriesAsync();
+
+            return View(product);
+        }
+
         // Categorieën ophalen voor de dropdown
         private async Task LoadCategoriesAsync()
         {

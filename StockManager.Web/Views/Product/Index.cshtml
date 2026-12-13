@@ -31,6 +31,7 @@
                 <th>Prijs</th>
                 <th>Voorraad</th>
                 <th>Categorie</th>
+                <th>Acties</th>
             </tr>
         </thead>
 
@@ -45,13 +46,21 @@
                         <td>€ @product.Price.ToString("N2")</td>
                         <td>@product.Quantity</td>
                         <td>@product.Category?.Name</td>
+                        <td>
+                            <a asp-controller="Product"
+                               asp-action="Edit"
+                               asp-route-id="@product.Id"
+                               class="btn btn-warning btn-sm">
+                                Bewerken
+                            </a>
+                        </td>
                     </tr>
                 }
             }
             else
             {
                 <tr>
-                    <td colspan="5" class="text-center">
+                    <td colspan="6" class="text-center">
                         Er zijn nog geen producten.
                     </td>
                 </tr>
