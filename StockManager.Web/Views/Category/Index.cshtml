@@ -1,0 +1,49 @@
+
+@model List<StockManager.Web.Models.Category>
+
+@{
+    ViewData["Title"] = "Categorieën";
+}
+
+<div class="container mt-4">
+    <h1>Categorieën</h1>
+
+    <p>Hieronder vind je alle productcategorieën.</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Naam</th>
+                <th>Beschrijving</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td>@category.Name</td>
+                        <td>@category.Description</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="2" class="text-center">
+                        Er zijn nog geen categorieën.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
