@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StockManager.Web.Data;
 using StockManager.Web.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace StockManager.Web.Controllers.Api
 {
@@ -45,7 +46,7 @@ namespace StockManager.Web.Controllers.Api
             return Ok(product);
         }
 
-        // Voorraad aanpassen via de API
+        [Authorize(Roles = "Admin,Manager")]
         [HttpPut("{id}/stock")]
         public async Task<IActionResult> UpdateStock(
             int id,
