@@ -44,5 +44,69 @@ namespace StockManager.Web.Controllers.Api
 
             return Ok(product);
         }
+
+        // Voorraad aanpassen via de API
+        [HttpPut("{id}/stock")]
+        public async Task<IActionResult> UpdateStock(
+            int id,
+            StockUpdateRequest request)
+        {
+            var product = await _context.Products.FindAsync(id);
+
+            if (product == null)
+            {
+                return NotFound(new
+                {
+                    message = "Product niet gevonden."
+                });
+            }
+
+            if (request.Type != "In" && request.Type != "Uit")
+            {
+                return BadRequest(new
+                {
+                    message = "Ongeldig transactietype."
+                });
+            }
+
+            if (request.Type == "Uit" && product.Quantity < request.Quantity)
+            {
+                return BadRequest(new
+                {
+                    message = "Er is onvoldoende voorraad beschikbaar."
+                });
+            }
+
+            if (request.Type == "In")
+            {
+                product.Quantity += request.Quantity;
+            }
+            else
+            {
+                product.Quantity -= request.Quantity;
+            }
+
+            var transaction = new StockTransaction
+            {
+                Type = request.Type,
+                Quantity = request.Quantity,
+                ProductId = product.Id,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.StockTransactions.Add(transaction);
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "De voorraad is succesvol aangepast.",
+                productId = product.Id,
+                productName = product.Name,
+                newQuantity = product.Quantity
+            });
+        }
+
     }
+    
 }
